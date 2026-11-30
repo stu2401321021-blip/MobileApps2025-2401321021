@@ -41,6 +41,7 @@ fun AddEditSubscriptionScreen(
     var selectedZone by remember { mutableStateOf(existingSubscription?.zone ?: ParkingZone.ZONE_A) }
     var selectedType by remember { mutableStateOf(existingSubscription?.type ?: SubscriptionType.MONTHLY) }
     var priceText by remember { mutableStateOf(existingSubscription?.price?.toString() ?: selectedType.defaultPrice.toString()) }
+    var isPaid by remember { mutableStateOf(existingSubscription?.isPaid ?: true) }
     var notes by remember { mutableStateOf(existingSubscription?.notes ?: "") }
     var status by remember { mutableStateOf(existingSubscription?.status ?: SubscriptionStatus.ACTIVE) }
 
@@ -288,6 +289,42 @@ fun AddEditSubscriptionScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
+            // Статус на плащане (FIX: Опция за платен / неплатен абонамент)
+            Card(
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (isPaid) Icons.Default.CheckCircle else Icons.Default.Pending,
+                            contentDescription = null,
+                            tint = if (isPaid) com.example.proekt.ui.theme.ParkGreenSuccess else com.example.proekt.ui.theme.ParkRedDanger
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text("Статус на плащане", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(
+                                if (isPaid) "Платен (Таксата е получена)" else "Неплатен (Очаква се плащане)",
+                                fontSize = 12.sp,
+                                color = if (isPaid) com.example.proekt.ui.theme.ParkGreenSuccess else com.example.proekt.ui.theme.ParkRedDanger
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = isPaid,
+                        onCheckedChange = { isPaid = it }
+                    )
+                }
+            }
+
             // Бележки
             OutlinedTextField(
                 value = notes,
@@ -339,6 +376,7 @@ fun AddEditSubscriptionScreen(
                         startDateEpochMs = startDate,
                         endDateEpochMs = endDate,
                         price = priceVal,
+                        isPaid = isPaid,
                         status = status,
                         qrPayload = existingSubscription?.qrPayload ?: "",
                         notes = notes.trim()

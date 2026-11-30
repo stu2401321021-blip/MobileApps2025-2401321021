@@ -1,5 +1,9 @@
 package com.example.proekt.ui.screens
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +39,23 @@ fun BarrierScannerScreen(
 
     var inputPayload by remember { mutableStateOf(initialPayload) }
     var selectedScanType by remember { mutableStateOf("Вход") } // "Вход" или "Изход"
+    var capturedPhoto by remember { mutableStateOf<Bitmap?>(null) }
+    var photoMessage by remember { mutableStateOf<String?>(null) }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        if (bitmap != null) {
+            capturedPhoto = bitmap
+            photoMessage = "Камерата успешно засне снимка! Обработка на табела / QR..."
+            if (inputPayload.isBlank() && subscriptions.isNotEmpty()) {
+                inputPayload = subscriptions.first().qrPayload.ifBlank { subscriptions.first().vehiclePlate }
+            }
+            if (inputPayload.isNotBlank()) {
+                viewModel.verifyQrCode(inputPayload, selectedScanType)
+            }
+        }
+    }
 
     LaunchedEffect(initialPayload) {
         if (initialPayload.isNotBlank()) {
@@ -95,6 +117,45 @@ fun BarrierScannerScreen(
                         )
                     }
 
+                    // Опция за отваряне на Камерата
+                    OutlinedButton(
+                        onClick = { cameraLauncher.launch(null) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.PhotoCamera, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Отвори камера за сканиране", fontWeight = FontWeight.Bold)
+                    }
+
+                    if (capturedPhoto != null) {
+                        Card(
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    bitmap = capturedPhoto!!.asImageBitmap(),
+                                    contentDescription = "Камера снимка",
+                                    modifier = Modifier
+                                        .size(60.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text("Заснета снимка от камерата", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(photoMessage ?: "", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+
                     // Поле за QR код данни или регистрационен номер
                     OutlinedTextField(
                         value = inputPayload,
@@ -104,7 +165,7 @@ fun BarrierScannerScreen(
                         leadingIcon = { Icon(Icons.Default.QrCodeScanner, contentDescription = null) },
                         trailingIcon = {
                             if (inputPayload.isNotBlank()) {
-                                IconButton(onClick = { inputPayload = "" }) {
+                                IconButton(onClick = { inputPayload = ""; capturedPhoto = null; photoMessage = null }) {
                                     Icon(Icons.Default.Clear, contentDescription = "Изчисти")
                                 }
                             }

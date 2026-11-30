@@ -150,6 +150,7 @@ fun SubscriptionsListScreen(
                             onEditClick = { onNavigateToEdit(sub) },
                             onQrClick = { onNavigateToQr(sub) },
                             onShareClick = { ShareHelper.shareSubscription(context, sub) },
+                            onTogglePayment = { viewModel.togglePaymentStatus(sub) },
                             onDeleteClick = { subscriptionToDelete = sub }
                         )
                     }
@@ -195,6 +196,7 @@ fun SubscriptionCard(
     onEditClick: () -> Unit,
     onQrClick: () -> Unit,
     onShareClick: () -> Unit,
+    onTogglePayment: () -> Unit = {},
     onDeleteClick: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -219,7 +221,23 @@ fun SubscriptionCard(
                 LicensePlateBadge(subscription.vehiclePlate)
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Статус чип
+                    // Платен/Неплатен чип
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (subscription.isPaid) ParkGreenSuccess.copy(alpha = 0.15f) else ParkRedDanger.copy(alpha = 0.15f)
+                    ) {
+                        Text(
+                            text = if (subscription.isPaid) "ПЛАТЕН" else "НЕПЛАТЕН",
+                            color = if (subscription.isPaid) ParkGreenSuccess else ParkRedDanger,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Активен/Изтекъл чип
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = if (subscription.isCurrentlyActive) ParkGreenSuccess.copy(alpha = 0.15f) else ParkRedDanger.copy(alpha = 0.15f)
@@ -229,7 +247,7 @@ fun SubscriptionCard(
                             color = if (subscription.isCurrentlyActive) ParkGreenSuccess else ParkRedDanger,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                         )
                     }
 
@@ -241,6 +259,14 @@ fun SubscriptionCard(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }
                         ) {
+                            DropdownMenuItem(
+                                text = { Text(if (subscription.isPaid) "Отбележи като Неплатен" else "Отбележи като Платен") },
+                                leadingIcon = { Icon(if (subscription.isPaid) Icons.Default.MoneyOff else Icons.Default.AttachMoney, contentDescription = null) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onTogglePayment()
+                                }
+                            )
                             DropdownMenuItem(
                                 text = { Text("Покажи QR Код") },
                                 leadingIcon = { Icon(Icons.Default.QrCode2, contentDescription = null) },

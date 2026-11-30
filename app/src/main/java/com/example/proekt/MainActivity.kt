@@ -53,6 +53,7 @@ fun MainAppContent(
     onToggleDarkTheme: (Boolean) -> Unit,
     viewModel: ParkingViewModel = viewModel()
 ) {
+    val loggedInUser by viewModel.loggedInUser.collectAsState()
     var currentScreen by remember { mutableStateOf(AppScreen.DASHBOARD) }
     var editingSubscription by remember { mutableStateOf<Subscription?>(null) }
     var scannerInitialPayload by remember { mutableStateOf("") }
@@ -68,6 +69,17 @@ fun MainAppContent(
             snackbarHostState.showSnackbar(msg)
             viewModel.clearUserMessage()
         }
+    }
+
+    // Ако не сме влезли в профила - показваме LoginScreen
+    if (loggedInUser == null) {
+        LoginScreen(
+            viewModel = viewModel,
+            onLoginSuccess = {
+                currentScreen = AppScreen.DASHBOARD
+            }
+        )
+        return
     }
 
     Scaffold(

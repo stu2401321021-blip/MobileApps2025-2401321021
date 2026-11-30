@@ -52,9 +52,11 @@ data class Subscription(
     val startDateEpochMs: Long,
     val endDateEpochMs: Long,
     val price: Double,
+    val isPaid: Boolean = false,                // FIX: поле за платен/неплатен статус
     val status: SubscriptionStatus = SubscriptionStatus.ACTIVE,
     val qrPayload: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val ownerUserId: Long = 0                   // Свързан потребителски акаунт
 ) {
     val isCurrentlyActive: Boolean
         get() {
@@ -87,8 +89,8 @@ data class ScanLog(
     val id: Long = 0,
     val subscriptionId: Long?,
     val plateNumber: String,
-    val scanType: String, // "Вход" или "Изход"
+    val scanType: String,
     val timestampEpochMs: Long,
-    val resultStatus: String, // "Успешен", "Изтекъл", "Неразпознат"
+    val resultStatus: String,
     val details: String = ""
 )
