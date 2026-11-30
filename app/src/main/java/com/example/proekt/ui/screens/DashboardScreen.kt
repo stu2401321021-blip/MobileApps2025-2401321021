@@ -7,6 +7,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -337,7 +340,7 @@ fun DashboardScreen(
                         modifier = Modifier.padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.ListAlt, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                        Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Text("Всички карти", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
@@ -396,7 +399,7 @@ fun DashboardScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = if (log.scanType == "Вход") Icons.Default.Login else Icons.Default.Logout,
+                                    imageVector = if (log.scanType == "Вход") Icons.AutoMirrored.Filled.Login else Icons.AutoMirrored.Filled.Logout,
                                     contentDescription = null,
                                     tint = if (log.resultStatus == "Успешен") ParkGreenSuccess else ParkRedDanger,
                                     modifier = Modifier.size(20.dp)
